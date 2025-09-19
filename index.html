@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Risk Assessment</title>
+    <style>
+        :root {
+            --dark-bg: #121212;
+            --darker-bg: #0a0a0a;
+            --card-bg: #1e1e1e;
+            --primary-green: #4CAF50;
+            --secondary-green: #388E3C;
+            --text-color: #e0e0e0;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--primary-green);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--primary-green);
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: var(--text-color);
+            font-style: italic;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            background-color: var(--darker-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-green);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .risk-meter {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        
+        .risk-item {
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+        
+        .risk-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .meter-container {
+            height: 20px;
+            background-color: var(--darker-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .risk-value {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        
+        .hot { background: linear-gradient(90deg, #FF5722, #FF9800); }
+        .cold { background: linear-gradient(90deg, #2196F3, #03A9F4); }
+        .windy { background: linear-gradient(90deg, #9E9E9E, #E0E0E0); }
+        .wet { background: linear-gradient(90deg, #2196F3, #03A9F4); }
+        .uncomfortable { background: linear-gradient(90deg, #9C27B0, #E91E63); }
+        
+        .summary {
+            margin-top: 30px;
+            padding: 15px;
+            border-left: 4px solid var(--primary-green);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-green);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .risk-meter {
+                flex-direction: column;
+            }
+            
+            .risk-item {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Will It Rain On My Parade?</h1>
+            <p class="subtitle">Check the likelihood of adverse weather conditions for your outdoor plans</p>
+        </header>
+        
+        <div class="card">
+            <h2>Plan Your Activity</h2>
+            <form id="weatherForm">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="Enter city or coordinates" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="activity">Activity Type</label>
+                    <select id="activity" required>
+                        <option value="">Select an activity</option>
+                        <option value="parade">Parade/Festival</option>
+                        <option value="hiking">Hiking</option>
+                        <option value="beach">Beach Day</option>
+                        <option value="picnic">Picnic</option>
+                        <option value="sports">Sports Event</option>
+                        <option value="fishing">Fishing</option>
+                        <option value="wedding">Outdoor Wedding</option>
+                        <option value="camping">Camping</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Check Weather Risks</button>
+            </form>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing weather patterns...</p>
+        </div>
+        
+        <div class="results card" id="results">
+            <h2>Weather Risk Assessment</h2>
+            <p id="resultLocation"></p>
+            
+            <div class="risk-meter">
+                <div class="risk-item">
+                    <div class="risk-label">Very Hot</div>
+                    <div class="meter-container">
+                        <div class="meter-fill hot" id="hotMeter"></div>
+                    </div>
+                    <div class="risk-value" id="hotValue">0%</div>
+                </div>
+                
+                <div class="risk-item">
+                    <div class="risk-label">Very Cold</div>
+                    <div class="meter-container">
+                        <div class="meter-fill cold" id="coldMeter"></div>
+                    </div>
+                    <div class="risk-value" id="coldValue">0%</div>
+                </div>
+                
+                <div class="risk-item">
+                    <div class="risk-label">Very Windy</div>
+                    <div class="meter-container">
+                        <div class="meter-fill windy" id="windyMeter"></div>
+                    </div>
+                    <div class="risk-value" id="windyValue">0%</div>
+                </div>
+                
+                <div class="risk-item">
+                    <div class="risk-label">Very Wet</div>
+                    <div class="meter-container">
+                        <div class="meter-fill wet" id="wetMeter"></div>
+                    </div>
+                    <div class="risk-value" id="wetValue">0%</div>
+                </div>
+                
+                <div class="risk-item">
+                    <div class="risk-label">Very Uncomfortable</div>
+                    <div class="meter-container">
+                        <div class="meter-fill uncomfortable" id="uncomfortableMeter"></div>
+                    </div>
+                    <div class="risk-value" id="uncomfortableValue">0%</div>
+                </div>
+            </div>
+            
+            <div class="summary" id="summary">
+                <!-- Summary will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('date').valueAsDate = tomorrow;
+            
+            const form = document.getElementById('weatherForm');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const resultLocation = document.getElementById('resultLocation');
+            const summary = document.getElementById('summary');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const location = document.getElementById('location').value;
+                const date = document.getElementById('date').value;
+                const activity = document.getElementById('activity').value;
+                
+                // Show loading
+                loading.style.display = 'block';
+                results.style.display = 'none';
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    // Generate simulated weather data
+                    const weatherData = generateWeatherData(location, date, activity);
+                    
+                    // Update UI with results
+                    updateResults(weatherData);
+                    
+                    // Hide loading, show results
+                    loading.style.display = 'none';
+                    results.style.display = 'block';
+                }, 1500);
+            });
+            
+            function generateWeatherData(location, date, activity) {
+                // This is a simulation - in a real app, this would call a weather API
+                const dateObj = new Date(date);
+                const month = dateObj.getMonth(); // 0-11
+                
+                // Base probabilities that change based on month and activity
+                let baseHot = Math.abs(month - 6) / 6 * 30; // Highest in summer
+                let baseCold = Math.abs(month - 0) / 6 * 40; // Highest in winter
+                let baseWet = 20;
+                let baseWindy = 25;
+                
+                // Adjust based on activity type
+                switch(activity) {
+                    case 'beach':
+                        baseHot = Math.min(baseHot + 20, 95);
+                        break;
+                    case 'hiking':
+                        baseWindy += 15;
+                        break;
+                    case 'fishing':
+                        baseWet += 10;
+                        break;
+                    case 'wedding':
+                        // People are more sensitive to weather for weddings
+                        baseHot += 10;
+                        baseCold += 10;
+                        baseWet += 15;
+                        break;
+                }
+                
+                // Add some randomness
+                const hotRisk = Math.min(Math.floor(baseHot + Math.random() * 20), 95);
+                const coldRisk = Math.min(Math.floor(baseCold + Math.random() * 20), 95);
+                const wetRisk = Math.min(Math.floor(baseWet + Math.random() * 30), 95);
+                const windyRisk = Math.min(Math.floor(baseWindy + Math.random() * 25), 95);
+                
+                // Uncomfortable is a combination of all factors
+                const uncomfortableRisk = Math.min(
+                    Math.floor((hotRisk * 0.3 + coldRisk * 0.3 + wetRisk * 0.2 + windyRisk * 0.2) * 1.2),
+                    95
+                );
+                
+                return {
+                    location,
+                    date,
+                    activity,
+                    risks: {
+                        hot: hotRisk,
+                        cold: coldRisk,
+                        wet: wetRisk,
+                        windy: windyRisk,
+                        uncomfortable: uncomfortableRisk
+                    }
+                };
+            }
+            
+            function updateResults(data) {
+                // Update location text
+                resultLocation.textContent = `Weather outlook for ${data.location} on ${new Date(data.date).toLocaleDateString()}`;
+                
+                // Update meters and values
+                updateMeter('hot', data.risks.hot);
+                updateMeter('cold', data.risks.cold);
+                updateMeter('wet', data.risks.wet);
+                updateMeter('windy', data.risks.windy);
+                updateMeter('uncomfortable', data.risks.uncomfortable);
+                
+                // Generate summary
+                generateSummary(data);
+            }
+            
+            function updateMeter(type, value) {
+                const meter = document.getElementById(`${type}Meter`);
+                const valueElement = document.getElementById(`${type}Value`);
+                
+                meter.style.width = `${value}%`;
+                valueElement.textContent = `${value}%`;
+                
+                // Color code the text based on risk level
+                if (value > 70) {
+                    valueElement.style.color = '#F44336'; // Red for high risk
+                } else if (value > 40) {
+                    valueElement.style.color = '#FF9800'; // Orange for medium risk
+                } else {
+                    valueElement.style.color = '#4CAF50'; // Green for low risk
+                }
+            }
+            
+            function generateSummary(data) {
+                const { risks, activity } = data;
+                
+                let summaryHTML = `<h3>Outlook for your ${activity}:</h3>`;
+                
+                // Determine the highest risk
+                const maxRisk = Math.max(
+                    risks.hot, 
+                    risks.cold, 
+                    risks.wet, 
+                    risks.windy, 
+                    risks.uncomfortable
+                );
+                
+                if (maxRisk === risks.hot && risks.hot > 60) {
+                    summaryHTML += `<p>High likelihood of very hot conditions. Consider scheduling your ${activity} for earlier or later in the day to avoid peak heat.</p>`;
+                } else if (maxRisk === risks.cold && risks.cold > 60) {
+                    summaryHTML += `<p>High likelihood of very cold conditions. Dress in layers and consider having warm beverages available for your ${activity}.</p>`;
+                } else if (maxRisk === risks.wet && risks.wet > 60) {
+                    summaryHTML += `<p>High chance of precipitation. Have a backup indoor plan or ensure you have adequate shelter for your ${activity}.</p>`;
+                } else if (maxRisk === risks.windy && risks.windy > 60) {
+                    summaryHTML += `<p>Very windy conditions expected. Secure any loose items and prepare for potential gusts during your ${activity}.</p>`;
+                } else if (maxRisk < 40) {
+                    summaryHTML += `<p>Weather conditions look generally favorable for your ${activity}. Still, keep an eye on the forecast as conditions can change.</p>`;
+                } else {
+                    summaryHTML += `<p>Mixed weather conditions expected. Prepare for variable weather during your ${activity}.</p>`;
+                }
+                
+                // Add general advice
+                summaryHTML += `<p><strong>Recommendation:</strong> Check the forecast again closer to your event date for the most accurate information.</p>`;
+                
+                summary.innerHTML = summaryHTML;
+            }
+        });
+    </script>
+</body>
+</html>
